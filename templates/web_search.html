@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block heading %}Gemini web qidiruv{% endblock %}
+{% block content %}<section class="panel search-answer"><p class="eyebrow">GOOGLE SEARCH GROUNDING</p><h2>{{ query }}</h2><div class="answer-text">{{ answer|replace('\n', '<br>')|safe }}</div>{% if sources %}<h3>Manbalar</h3><ul>{% for source in sources %}<li><a href="{{ source.uri }}" target="_blank" rel="noopener">{{ source.title }}</a></li>{% endfor %}</ul>{% endif %}<a class="button ghost" href="{{ url_for('dashboard') }}">← Dashboardga qaytish</a></section>{% endblock %}

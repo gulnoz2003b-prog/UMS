@@ -1,0 +1,34 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Python environments and generated runtime packages
+venv/
+.venv/
+.whisper_bootstrap/
+gpu_runtime/
+
+# Runtime data (databases, sessions, user media, logs, backups, exports)
+instance/
+logs/
+backups/
+exports/
+*.db
+*.db-*
+*.sqlite*
+*.session*
+*.log
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

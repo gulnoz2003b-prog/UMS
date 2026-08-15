@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block heading %}Monitoring manbalari{% endblock %}
+{% block content %}
+<section class="panel">
+    <h3>Yangi manba qo‘shish</h3>
+    <p id="source-hint">YouTube kanal havolasi yoki @handle kiriting.</p>
+    <form method="post" class="stack">
+      <label>Platforma<select id="platform-select" name="platform">{% for p in platforms %}<option value="{{ p }}">{{ p|capitalize }}</option>{% endfor %}</select></label>
+      <label id="source-name-label">Kanal nomi<input id="source-name" name="name" placeholder="Masalan: @kanal" required></label>
+      <label>Havola<input id="source-url" name="url" placeholder="https://..."></label>
+      <button class="primary">Manba qo‘shish</button>
+    </form>
+    <form method="post" action="{{ url_for('add_military_rss') }}" style="margin-top:12px"><button class="ghost">🪖 Harbiy web/RSS manbalarni qo‘shish</button></form>
+</section>
+
+<section class="panel">
+  <h3>🌐 Barcha manbalarni skanerlash</h3>
+  <p>Ulangan barcha manbalar bitta tanlangan davr bo‘yicha birga tekshiriladi.</p>
+  <form method="post" action="{{ url_for('scan_all_sources') }}" class="scan-buttons">{% for day in (1,3,7,30) %}<button class="{{ 'primary' if day == 1 else 'ghost' }}" name="days" value="{{ day }}">{{ day }} kunlik</button>{% endfor %}</form>
+  <small class="scan-note">Telegram: {{ telegram_state.last_message }}<br>YouTube: {{ youtube_state.last_message }}<br>RuTube: {{ rutube_state.last_message }}<br>Web/RSS: {{ website_state.last_message }}<br>Google: {{ google_state.last_message }}<br>Facebook: {{ facebook_state.last_message }}<br>Instagram: {{ instagram_state.last_message }}<br>TikTok: {{ tiktok_state.last_message }}<br>X: {{ twitter_state.last_message }}</small>
+</section>
+
+<section class="panel">
+  <div class="panel-title"><h3>♪ TikTok ulash</h3><span>{{ tiktok_state.last_message }}</span></div>
+  <p>Ulangan TikTok akkauntining ochiq videolari kalit so‘zlar bo‘yicha kuzatiladi.</p>
+  <a class="button primary" href="{{ url_for('tiktok_connect') }}">TikTok bilan ulash</a>
+</section>
+
+<section class="panel">
+  <div class="panel-title"><h3>Telegram bot</h3><span>{{ bot_state.last_message }}</span></div>
+  <p>Yangi topilmalar shu botga yuboriladi. Sinov tugmasi token va Chat ID ni tekshiradi.</p>
+  <form method="post" action="{{ url_for('test_telegram_bot') }}"><button class="primary">Botga sinov xabari yuborish</button></form>
+</section>
+
+<section class="panel">
+  <div class="panel-title"><h3>📡 Platformalar holati</h3><span>Manba qo‘shish va API ulash oynasi</span></div>
+  {% set api = platform_ready %}
+  <div class="platform-status-grid">
+    <div><b>▶️ YouTube</b><small class="status {{ 'on' if api.youtube else 'api-wait' }}">{{ 'Ishlayapti' if api.youtube else 'API kaliti kutilmoqda' }}</small></div>
+    <div><b>▶️ RuTube</b><small class="status on">Ishlayapti</small></div>
+    <div><b>🌐 Web/RSS</b><small class="status on">Ishlayapti</small></div>
+    <div><b>♪ TikTok</b><small class="status {{ 'on' if api.tiktok else 'api-wait' }}">{{ 'Ishlayapti' if api.tiktok else 'Ruxsat kutilmoqda' }}</small></div>
+    <div><b>✈️ Telegram</b><small class="status {{ 'on' if api.telegram else 'api-wait' }}">{{ 'Ishlayapti' if api.telegram else 'API sozlamasi kutilmoqda' }}</small></div>
+    <div><b>🔎 Google News</b><small class="status on">Ishlayapti</small></div>
+    <div><b>🔵 Facebook</b><small class="status {{ 'on' if api.facebook else 'off' }}">{{ 'Ishlayapti' if api.facebook else 'API xatosi yoki token kutilmoqda' }}</small></div>
+    <div><b>📷 Instagram</b><small class="status {{ 'on' if api.instagram else 'off' }}">{{ 'Ishlayapti' if api.instagram else 'API xatosi yoki token kutilmoqda' }}</small></div>
+    <div><b>🟠 OK</b><small class="status {{ 'on' if api.ok else 'api-wait' }}">{{ 'Ishlayapti' if api.ok else 'API ruxsati kutilmoqda' }}</small></div>
+    <div><b>𝕏 X (Twitter)</b><small class="status {{ 'on' if api.twitter else 'api-wait' }}">{{ 'Ishlayapti' if api.twitter else 'API ruxsati kutilmoqda' }}</small></div>
+  </div>
+  {% if false %}
+  <div class="platform-status-grid">
+    <div><b>▶️ YouTube</b><small class="status on">Ishlayapti</small></div>
+    <div><b>▶️ RuTube</b><small class="status on">Ishlayapti</small></div>
+    <div><b>🌐 Web/RSS</b><small class="status on">Ishlayapti</small></div>
+    <div><b>♪ TikTok</b><small class="status api-wait">{{ tiktok_state.last_message }}</small></div>
+    <div><b>✈️ Telegram</b><small class="status on">Ishlayapti</small></div>
+    <div><b>🔎 Google News</b><small class="status api-wait">{{ google_state.last_message }}</small></div>
+    <div><b>🔵 Facebook</b><small class="status {{ 'on' if not facebook_state.last_message.startswith('Facebook API xatosi') else 'off' }}">{{ 'Ishlayapti' if not facebook_state.last_message.startswith('Facebook API xatosi') else 'API xatosi' }}</small></div>
+    <div><b>📷 Instagram</b><small class="status api-wait">{{ instagram_state.last_message }}</small></div>
+    <div><b>🟠 OK</b><small class="status api-wait">OK API kutilmoqda</small></div>
+    <div><b>𝕏 X (Twitter)</b><small class="status api-wait">{{ twitter_state.last_message }}</small></div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel source-filter-panel">
+  <div class="panel-title"><h3>📚 Ulangan manbalarni boshqarish</h3><span>Har bo‘limda 20 ta ko‘rsatiladi</span></div>
+  <form class="source-filters" method="get">
+    <input name="source_q" value="{{ source_q }}" placeholder="Kanal, sayt yoki havolani qidiring...">
+    <select name="source_platform"><option value="all">Barcha platformalar</option>{% for p in platforms %}<option value="{{ p }}" {% if source_platform == p %}selected{% endif %}>{{ p|capitalize }}</option>{% endfor %}</select>
+    <select name="source_status"><option value="all">Barcha holat</option><option value="active" {% if source_status == 'active' %}selected{% endif %}>Faqat faol</option><option value="paused" {% if source_status == 'paused' %}selected{% endif %}>To‘xtatilgan</option></select>
+    <button class="primary">Qidirish</button><a class="button ghost" href="{{ url_for('sources') }}">Tozalash</a>
+  </form>
+</section>
+
+{% for platform, title, icon in [('youtube','YouTube kanallari','▶️'),('rutube','RuTube kanallari','▶️'),('website','Web/RSS manbalari','🌐'),('tiktok','TikTok manbalari','♪'),('telegram','Telegram kanallari','✈️'),('google','Google News manbalari','🔎'),('facebook','Facebook manbalari','🔵'),('instagram','Instagram manbalari','📷'),('ok','OK manbalari','🟠'),('twitter','X (Twitter) manbalari','𝕏')] %}
+  {% set items = source_groups[platform] %}{% set meta = source_pages[platform] %}
+  {% if meta.total %}
+  <section class="panel source-list-panel">
+    <div class="panel-title"><h3>{{ icon }} {{ title }}</h3><span>{{ meta.total }} ta · {{ meta.page }}/{{ meta.pages }} sahifa</span></div>
+    <div class="table-wrap"><table class="source-table"><colgroup><col class="source-name-col"><col class="source-url-col"><col class="source-status-col"><col class="source-action-col"></colgroup><thead><tr><th>Nomi</th><th>Havola</th><th>Holat</th><th>Amal</th></tr></thead><tbody>
+      {% for s in items %}<tr><td><b>{{ s.name }}</b></td><td><small>{{ s.url }}</small></td><td><span class="status {{ 'on' if s.enabled else 'off' }}">{{ 'faol' if s.enabled else 'to‘xtatilgan' }}</span></td><td><form class="inline-form" method="post" action="{{ url_for('toggle_source', source_id=s.id) }}"><button class="ghost">{{ 'To‘xtatish' if s.enabled else 'Yoqish' }}</button></form><form class="inline-form" method="post" action="{{ url_for('delete_source', source_id=s.id) }}"><button class="delete-source" onclick="return confirm('Manba o‘chirilsinmi?')">O‘chirish</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if meta.pages > 1 %}<div class="source-pagination">{% if meta.page > 1 %}<a class="button ghost" href="{{ url_for('sources', source_q=source_q, source_platform=source_platform, source_status=source_status, page=meta.page-1) }}">← Oldingi</a>{% endif %}<b>{{ meta.page }} / {{ meta.pages }}</b>{% if meta.page < meta.pages %}<a class="button primary" href="{{ url_for('sources', source_q=source_q, source_platform=source_platform, source_status=source_status, page=meta.page+1) }}">Keyingi →</a>{% endif %}</div>{% endif %}
+  </section>
+  {% endif %}
+{% endfor %}
+
+<script>
+const sourceOptions={
+  youtube:{hint:"YouTube uchun @handle, UC... Channel ID yoki kanal havolasini kiriting.",label:"YouTube kanali",name:"Masalan: @PrezidentMatbuotxizmati",url:"https://www.youtube.com/@kanal"},
+  website:{hint:"Web sayt uchun RSS havolasi kerak. Oddiy bosh sahifa emas, /feed yoki RSS XML havola bo‘lsin.",label:"Web sayt nomi",name:"Masalan: Defense News",url:"https://sayt.com/feed"},
+  telegram:{hint:"Telegram kanalining @username manzilini kiriting.",label:"Kanal nomi",name:"Masalan: @kunuzofficial",url:"https://telegram.me/kunuzofficial"},
+  rutube:{hint:"RuTube kanal havolasini kiriting.",label:"RuTube kanali",name:"Masalan: Военный Канал",url:"https://rutube.ru/channel/30075793/"},
+  instagram:{hint:"Instagram monitoringi uchun akkaunt nomini kiriting.",label:"Instagram akkaunti",name:"Masalan: @username",url:"https://instagram.com/username"},
+  facebook:{hint:"Facebook Page .env ichidagi API orqali kuzatiladi. Ulangan Page avtomatik ro‘yxatga tushadi.",label:"Facebook sahifasi",name:"Masalan: Sahifa nomi",url:"https://facebook.com/sahifa"},
+  ok:{hint:"OK guruhi yoki sahifasi havolasini kiriting. API token qo‘shilganda monitoring yoqiladi.",label:"OK guruhi",name:"Masalan: Guruh nomi",url:"https://ok.ru/group/..."},
+  tiktok:{hint:"TikTok akkaunt havolasini kiriting. API ruxsati qo‘shilganda monitoring yoqiladi.",label:"TikTok akkaunti",name:"Masalan: @username",url:"https://www.tiktok.com/@username"},
+  twitter:{hint:"X (Twitter) akkaunt havolasini kiriting. Bearer Token qo‘shilganda monitoring yoqiladi.",label:"X akkaunti",name:"Masalan: @username",url:"https://x.com/username"},
+  google:{hint:"Google manbasi uchun nom va havolani kiriting.",label:"Manba nomi",name:"Masalan: Google News",url:"https://..."}
+};
+function updateSourceForm(){const v=document.getElementById('platform-select').value,o=sourceOptions[v]||sourceOptions.youtube;document.getElementById('source-hint').textContent=o.hint;document.getElementById('source-name-label').firstChild.textContent=o.label;document.getElementById('source-name').placeholder=o.name;document.getElementById('source-url').placeholder=o.url}
+document.getElementById('platform-select').addEventListener('change',updateSourceForm);updateSourceForm();
+</script>
+{% endblock %}

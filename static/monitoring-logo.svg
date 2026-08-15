@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Monitoring radar</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9b7bff"/><stop offset="1" stop-color="#3f8cff"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="#19284b" stroke="url(#g)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#8196d9" stroke-width="2" opacity=".55"/>
+  <circle cx="32" cy="32" r="11" fill="none" stroke="#8196d9" stroke-width="2" opacity=".7"/>
+  <path d="M32 32 49 17A23 23 0 0 1 54 32Z" fill="url(#g)" opacity=".8"/>
+  <path d="M32 32 49 17" stroke="#d6ccff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="4" fill="#fff"/>
+  <circle cx="46" cy="22" r="3.5" fill="#ff596b"/>
+</svg>

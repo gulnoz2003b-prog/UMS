@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block heading %}Monitoring boshqaruvi{% endblock %}
+{% block content %}
+<section class="welcome"><div><p class="eyebrow">SCAN CENTER</p><h1>Manbalarni tekshirish.</h1><p>Davrni tanlang. Topilgan post va videolar Dashboard natijalariga avtomatik qo‘shiladi.</p></div><a class="button secondary" href="{{ url_for('dashboard') }}">Natijalarni ko‘rish →</a></section>
+<section class="two-col monitoring-cards">
+  <article class="panel"><span class="tag telegram">telegram</span><h2>Telegram kanallari</h2><p>Yangi postlar real vaqtda kuzatiladi. Eski postlarni tanlangan davr bo‘yicha tekshiring.</p><form method="post" action="{{ url_for('telegram_scan') }}" class="scan-buttons"><button class="primary" name="days" value="1">1 kunlik</button><button class="ghost" name="days" value="3">3 kunlik</button><button class="ghost" name="days" value="7">7 kunlik</button><button class="ghost" name="days" value="30">30 kunlik</button></form><small class="scan-note">{{ telegram_state.last_message }}</small></article>
+  <article class="panel"><span class="tag youtube">youtube</span><h2>YouTube kanallari</h2><p>Video sarlavhasi va tavsifi kalit so‘zlar bilan tekshiriladi.</p><form method="post" action="{{ url_for('youtube_scan') }}" class="scan-buttons"><button class="primary" name="days" value="1">1 kunlik</button><button class="ghost" name="days" value="3">3 kunlik</button><button class="ghost" name="days" value="7">7 kunlik</button><button class="ghost" name="days" value="30">30 kunlik</button></form><small class="scan-note">{{ youtube_state.last_message }}</small></article>
+</section>
+{% endblock %}

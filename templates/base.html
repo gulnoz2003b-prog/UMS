@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}UMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='source-actions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='highlight.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='post-link.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard-tools.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='today.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='publisher.css') }}">
+</head>
+<body>
+{% if current_user %}
+<aside>
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <img class="monitoring-logo" src="{{ url_for('static', filename='monitoring-logo.svg') }}" alt="Monitoring radar">
+    <small>Universal Monitoring</small>
+    <span class="social-icons" aria-label="Kuzatiladigan tarmoqlar">
+      <span class="social-icon youtube-icon" title="YouTube">▶</span>
+      <span class="social-icon rutube-icon" title="RuTube">R</span>
+      <span class="social-icon ok-icon" title="Odnoklassniki">OK</span>
+      <span class="social-icon tiktok-icon" title="TikTok">♪</span>
+      <span class="social-icon x-icon" title="X (Twitter)">X</span>
+      <span class="social-icon telegram-icon" title="Telegram">➤</span>
+    </span>
+  </a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">◉ Dashboard</a>
+    <a href="{{ url_for('sources') }}">◈ Manbalar</a>
+    <a href="{{ url_for('keywords') }}"># Kalit so‘zlar</a>
+    <a href="{{ url_for('analytics') }}">◫ Analitika</a>
+    <a href="{{ url_for('reports') }}">▤ Hisobotlar</a>
+    {% if current_role == 'admin' %}<a href="{{ url_for('users') }}">♟ Foydalanuvchilar</a>{% endif %}
+  </nav>
+  <div class="side-bottom">
+    <b>{{ current_user }}</b><small>{{ current_role }}</small>
+    <a class="logout" href="{{ url_for('change_password') }}">🔒 Parolni o‘zgartirish</a>
+    <form method="post" action="{{ url_for('logout') }}"><button class="logout">Chiqish</button></form>
+  </div>
+</aside>
+{% endif %}
+
+<main class="{% if not current_user %}auth-main{% endif %}">
+  <header class="topbar">
+    {% if current_user %}<div><small>UNIVERSAL MONITORING SYSTEM</small><h2>{% block heading %}Dashboard{% endblock %}</h2></div><div class="avatar">{{ current_user[0]|upper }}</div>{% endif %}
+  </header>
+  {% for category,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if current_user %}
+<div id="global-monitor-alert" class="rss-alert monitor-alert" hidden></div>
+<script>
+document.querySelectorAll('aside nav a').forEach((link)=>{
+  if(new URL(link.href).pathname===location.pathname) link.classList.add('active');
+});
+let globalSince=new Date().toISOString();
+const globalAlert=document.getElementById('global-monitor-alert');
+async function checkGlobalNotifications(){
+  try{
+    const data=await fetch('/notifications?since='+encodeURIComponent(globalSince)).then(r=>r.json());
+    globalSince=data.server_time;
+    if(!data.items.length)return;
+    const latest=data.items[0];
+    globalAlert.hidden=false;
+    globalAlert.textContent='🔴 Yangi '+latest.platform+' xabari: '+latest.source_name+' — ochish uchun bosing';
+    globalAlert.onclick=()=>location.href='{{ url_for("dashboard") }}';
+    globalAlert.classList.add('pulse');
+    setTimeout(()=>globalAlert.classList.remove('pulse'),1200)
+  }catch(e){}
+}
+setInterval(checkGlobalNotifications,5000);
+</script>
+{% endif %}
+</body>
+</html>

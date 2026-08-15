@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Avto repost - UMS{% endblock %}
+{% block heading %}Avto repost{% endblock %}
+{% block content %}
+<section class="welcome repost-welcome">
+  <div><p class="eyebrow">CHANNEL AUTOMATION</p><h1>Telegramdan o'z tarmoqlaringizga.</h1><p>Manba kanal va qabul qiluvchi tarmoqlarni o'zingiz belgilaysiz. Bir post ikki marta yuborilmaydi.</p></div>
+</section>
+
+<section class="two-col repost-grid">
+  <article class="panel repost-form-panel">
+    <div class="panel-title"><h3>Avto repost qo'shish</h3><span>avtomatik</span></div>
+    <form method="post" class="stack repost-form">
+      <label>Qaysi Telegram kanaldan olinadi?
+        <input name="source_channel" placeholder="@sizning_kanalingiz yoki https://t.me/kanal" required>
+        <small>Har qoida faqat bitta manba kanalga tegishli. Kerak bo'lsa, boshqa kanal uchun yangi qoida yarating.</small>
+      </label>
+      <label>Avtomatlashtirish rejimi
+        <select name="mode" id="repost-mode">
+          <option value="schedule">Belgilangan vaqtlarda</option>
+          <option value="realtime">Yangi post chiqishi bilan - darhol</option>
+          <option value="interval">Har 12 soatda tekshirish</option>
+        </select>
+      </label>
+      <label id="schedule-times-field">Qaysi vaqtlarda joylansin? (UTC+5)
+        <input name="schedule_times" value="10:15, 19:39" placeholder="Masalan: 10:15, 19:39">
+        <small>Vergul bilan ajrating. Post faqat shu vaqtlarda, har biri kuniga bir martadan yuboriladi; faqat so'nggi 3 soat ichida chiqqan post olinadi.</small>
+      </label>
+      <p id="mode-help" class="mode-help">Masalan, 10:15 va 19:39 ni kiritsangiz, repost faqat shu ikki vaqtda ishlaydi.</p>
+
+      <fieldset class="repost-targets"><legend>Qayerga joylansin?</legend>
+        <label class="repost-target telegram-target {{ 'ready' if publisher.telegram_bot else 'waiting' }}"><input type="checkbox" name="telegram" id="telegram-toggle" value="1" {% if not publisher.telegram_bot %}disabled{% endif %}><span>TG</span><b>Telegram kanal</b><small>{{ 'bot ulangan' if publisher.telegram_bot else 'bot sozlanmagan' }}</small></label>
+        <label class="repost-target {{ 'ready' if publisher.facebook else 'waiting' }}"><input type="checkbox" name="facebook" value="1" {% if not publisher.facebook %}disabled{% endif %}><span>f</span><b>Facebook Page</b><small>{{ "ulanmoqda" if publisher.facebook else "token yo'q" }}</small></label>
+        <label class="repost-target {{ 'ready' if publisher.instagram else 'waiting' }}"><input type="checkbox" name="instagram" value="1" {% if not publisher.instagram %}disabled{% endif %}><span>IG</span><b>Instagram</b><small>{{ "ulanmoqda" if publisher.instagram else "token yo'q" }}</small></label>
+        <label class="repost-target waiting youtube-target"><input type="checkbox" disabled><span>YT</span><b>YouTube</b><small>OAuth video ruxsati kerak</small></label>
+      </fieldset>
+      <label id="telegram-target-field" class="telegram-target-field">Telegram qabul qiluvchi kanal
+        <input name="telegram_target" id="telegram-target-input" placeholder="@joylanadigan_kanal yoki https://t.me/kanal" disabled>
+        <small>Kanalning @usernamei yoki t.me havolasini yozing. Bot ushbu kanalga administrator va post joylash huquqi bilan qo'shilgan bo'lsin.</small>
+      </label>
+      {% if publisher.instagram and not publisher.instagram_public_media %}<p class="publisher-note">Instagram rasm/video uchun ochiq HTTPS manzil talab qiladi. Lokal kompyuterda ishlatish uchun serverga HTTPS domen yoki doimiy tunnel kerak bo'ladi.</p>{% endif %}
+      <button class="primary wide">Avto repostni yoqish</button>
+    </form>
+  </article>
+
+  <article class="panel repost-info-panel">
+    <div class="panel-title"><h3>Qoidalar</h3><span>xavfsiz ish tartibi</span></div>
+    <ol class="repost-steps"><li>Har bir manba kanal uchun alohida qoida yarating.</li><li>Belgilangan vaqt rejimida faqat siz kiritgan soatlarda, so'nggi 3 soat ichidagi eng yangi post olinadi.</li><li>Matn, bitta rasm yoki MP4 video va uning tagidagi yozuv yuboriladi.</li><li>Yuborilgan post ID saqlanadi - dublikat chiqmaydi.</li><li>Facebook va Instagramga faqat o'zingiz boshqaradigan sahifalarga yuboring.</li></ol>
+    <div class="repost-youtube-note"><b>YouTube</b><p>Telegramdagi video YouTube ga yuklash uchun alohida Google OAuth ruxsati kerak. Ulangach shu oynada yoqiladi.</p></div>
+  </article>
+</section>
+
+<section class="panel manual-upload-panel">
+  <div class="panel-title"><div><h3>Kompyuterdan hozir joylash</h3><p>Rasm yoki videoni tanlang, matn yozing va kerakli tarmoqlarga darhol yuboring.</p></div><span>bir martalik post</span></div>
+  <form method="post" action="{{ url_for('repost_manual_upload') }}" enctype="multipart/form-data" class="manual-upload-form">
+    <div class="manual-upload-grid">
+      <label>Rasm yoki video
+        <input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" required>
+        <small>JPG, PNG, WEBP, MP4 yoki MOV. Maksimal 45 MB.</small>
+      </label>
+      <label>Post matni (caption)
+        <textarea name="content" maxlength="2200" placeholder="Video/rasm tagida chiqadigan matnni yozing..."></textarea>
+        <small>Instagram uchun 2 200 belgigacha; Telegramda uzun matn avtomatik qisqartiriladi.</small>
+      </label>
+    </div>
+    <fieldset class="repost-targets manual-targets"><legend>Qayerga darhol joylansin?</legend>
+      <label class="repost-target {{ 'ready' if publisher.telegram_bot else 'waiting' }}"><input type="checkbox" name="telegram" id="manual-telegram-toggle" value="1" {% if not publisher.telegram_bot %}disabled{% endif %}><span>TG</span><b>Telegram kanal</b><small>{{ 'bot ulangan' if publisher.telegram_bot else 'bot sozlanmagan' }}</small></label>
+      <label class="repost-target {{ 'ready' if publisher.facebook else 'waiting' }}"><input type="checkbox" name="facebook" value="1" {% if not publisher.facebook %}disabled{% endif %}><span>f</span><b>Facebook Page</b><small>{{ "ulanmoqda" if publisher.facebook else "token yo'q" }}</small></label>
+      <label class="repost-target {{ 'ready' if publisher.instagram else 'waiting' }}"><input type="checkbox" name="instagram" value="1" {% if not publisher.instagram %}disabled{% endif %}><span>IG</span><b>Instagram</b><small>{{ 'ulanmoqda' if publisher.instagram else "token yo'q" }}</small></label>
+      <label class="repost-target waiting youtube-target"><input type="checkbox" disabled><span>YT</span><b>YouTube</b><small>Video upload OAuth kerak</small></label>
+    </fieldset>
+    <label id="manual-telegram-target-field" class="telegram-target-field is-disabled">Telegram qabul qiluvchi kanal
+      <input name="telegram_target" id="manual-telegram-target-input" placeholder="@joylanadigan_kanal yoki https://t.me/kanal" disabled>
+      <small>Kanalning @usernamei yoki t.me havolasini yozing. Bot admin va post joylash huquqiga ega bo'lsin.</small>
+    </label>
+    {% if publisher.instagram and not publisher.instagram_public_media %}<p class="publisher-note">Instagram hozir tanlanadi, ammo lokal faylni qabul qilishi uchun serverga HTTPS manzil berish kerak: <code>PUBLISH_PUBLIC_BASE_URL</code>.</p>{% endif %}
+    <button class="primary manual-upload-button">Tanlangan tarmoqlarga joylash</button>
+  </form>
+</section>
+
+<section class="panel repost-rules-panel">
+  <div class="panel-title"><h3>Ulangan avto repostlar</h3><span>{{ rules|length }} ta qoida</span></div>
+  {% if rules %}<div class="table-wrap"><table class="repost-table"><thead><tr><th>Manba kanal</th><th>Qabul qiluvchi tarmoqlar</th><th>Oxirgi holat</th><th>Songgi tekshiruv<br>UTC+5</th><th>Amal</th></tr></thead><tbody>
+  {% for rule in rules %}<tr>
+    <td><b>{{ rule.source_channel }}</b><small>{% if rule.mode == 'realtime' %}Yangi post bilan - darhol{% elif rule.mode == 'schedule' %}Har kuni: {{ rule.schedule_times or '-' }} (UTC+5){% else %}Har {{ rule.interval_hours }} soatda{% endif %}</small></td>
+    <td>{% if rule.telegram_target %}<span class="publish-pill sent">Telegram: {{ rule.telegram_target }}</span>{% endif %}{% if rule.facebook_enabled %}<span class="publish-pill sent">Facebook</span>{% endif %}{% if rule.instagram_enabled %}<span class="publish-pill sent">Instagram</span>{% endif %}</td>
+    <td><span class="repost-state {{ 'enabled' if rule.enabled else 'disabled' }}">{{ 'faol' if rule.enabled else 'toxtatilgan' }}</span><small>{{ rule.last_status or 'Hali tekshirilmagan.' }}</small></td>
+    <td>{{ rule.last_checked_at|uz_time if rule.last_checked_at else '-' }}</td>
+    <td class="repost-actions"><form method="post" action="{{ url_for('run_repost', rule_id=rule.id) }}"><button class="ghost" {% if not rule.enabled %}disabled{% endif %}>Sinab ko'rish</button></form><form method="post" action="{{ url_for('toggle_repost', rule_id=rule.id) }}"><button class="ghost">{{ 'Toxtatish' if rule.enabled else 'Yoqish' }}</button></form><form method="post" action="{{ url_for('delete_repost', rule_id=rule.id) }}"><button class="delete-source" onclick="return confirm('Avto repost ochirilsinmi?')">Ochirish</button></form></td>
+  </tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="empty">Hali avto repost qoidasi qo'shilmagan.</p>{% endif %}
+</section>
+<script>
+const telegramToggle = document.getElementById('telegram-toggle');
+const telegramTarget = document.getElementById('telegram-target-field');
+const telegramTargetInput = document.getElementById('telegram-target-input');
+const manualTelegramToggle = document.getElementById('manual-telegram-toggle');
+const manualTelegramTarget = document.getElementById('manual-telegram-target-field');
+const manualTelegramTargetInput = document.getElementById('manual-telegram-target-input');
+const repostMode = document.getElementById('repost-mode');
+const scheduleField = document.getElementById('schedule-times-field');
+const modeHelp = document.getElementById('mode-help');
+function showTelegramTarget(){
+  const selected = telegramToggle.checked;
+  telegramTarget.classList.toggle('is-disabled', !selected);
+  telegramTargetInput.disabled = !selected;
+  telegramTargetInput.required = selected;
+}
+function updateMode(){
+  const scheduled = repostMode.value === 'schedule';
+  scheduleField.hidden = !scheduled;
+  modeHelp.textContent = scheduled ? "Masalan, 10:15 va 19:39 ni kiritsangiz, repost faqat shu ikki vaqtda ishlaydi va so'nggi 3 soat ichidagi eng yangi postni oladi." : (repostMode.value === 'realtime' ? "Yangi post chiqishi bilan darhol yuboriladi." : "Har 12 soatda faqat eng so'nggi post tekshiriladi.");
+}
+if (telegramToggle) { telegramToggle.addEventListener('change', showTelegramTarget); showTelegramTarget(); }
+function showManualTelegramTarget(){
+  const selected = manualTelegramToggle.checked;
+  manualTelegramTarget.classList.toggle('is-disabled', !selected);
+  manualTelegramTargetInput.disabled = !selected;
+  manualTelegramTargetInput.required = selected;
+}
+if (manualTelegramToggle) { manualTelegramToggle.addEventListener('change', showManualTelegramTarget); showManualTelegramTarget(); }
+if (repostMode) { repostMode.addEventListener('change', updateMode); updateMode(); }
+</script>
+{% endblock %}

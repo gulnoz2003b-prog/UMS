@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block heading %}Boshqaruv paneli{% endblock %}
+{% block content %}
+<section class="welcome"><div><p class="eyebrow">REAL-TIME INTELLIGENCE</p><h1>Barcha manbalar — bitta markazda.</h1><p>Telegram, YouTube va web manbalardagi muhim ma’lumotlarni kuzating.</p></div></section>
+
+<section class="cards">
+  <article><span>Faol manbalar</span><b>{{ stats.sources }}</b><i>📡</i></article>
+  <article><span>Kalit so‘zlar</span><b>{{ stats.keywords }}</b><i>🔑</i></article>
+  <article><span>Jami topilmalar</span><b>{{ stats.results }}</b><i>📄</i></article>
+  <a class="today-card" href="{{ url_for('dashboard', today=1) }}"><span>Bugungi xabarlar</span><b>{{ stats.today }}</b><i>📈</i><small>Faqat bugungilarni ko‘rish →</small></a>
+</section>
+
+<section class="dashboard-tools">
+  <article class="panel"><h3>⚡ Tezkor monitoring</h3><small class="scan-note">Telegram: {{ telegram_state.last_message }}<br>YouTube: {{ youtube_state.last_message }}<br>Web/RSS: {{ website_state.last_message }}<br>Facebook: {{ facebook_state.last_message }}</small></article>
+  <article class="panel web-panel"><h3>✨ Gemini bilan web qidiruv</h3><form method="post" action="{{ url_for('web_search_route') }}" class="web-search-form"><select name="keyword_query"><option value="">Kalit so‘zdan tanlang</option>{% for item in keyword_options %}<option value="{{ item.value }}"># {{ item.value }}</option>{% endfor %}</select><input name="query" value="{{ web_result.query if web_result else '' }}" placeholder="Yoki o‘zingiz yozing"><button class="primary">🔎 Webdan izlash</button></form>{% if web_result %}<div class="web-result"><b>🔎 {{ web_result.query }}</b><div class="web-answer">{{ web_result.answer|e|replace('\n', '<br>')|safe }}</div>{% if web_result.sources %}<div class="web-sources">{% for source in web_result.sources %}<a href="{{ source.uri }}" target="_blank" rel="noopener">↗ {{ source.title }}</a>{% endfor %}</div>{% endif %}</div>{% else %}<small class="scan-note">Kalit so‘zdan birini tanlang yoki o‘zingiz yozing.</small>{% endif %}</article>
+</section>
+
+<section class="panel"><form class="filters"><input name="q" value="{{ q }}" placeholder="Xabar, manba yoki kalit so‘z qidirish..."><select name="platform"><option value="all">Barcha platformalar</option>{% for p in platforms %}<option value="{{ p }}" {% if selected == p %}selected{% endif %}>{{ p|capitalize }}</option>{% endfor %}</select><button class="primary">Qidirish</button><a class="button {{ 'primary' if today_only else 'ghost' }}" href="{{ url_for('dashboard', today=1) }}">📅 Bugungi postlar</a>{% if today_only %}<a class="button ghost" href="{{ url_for('dashboard') }}">Barchasi</a>{% endif %}<a class="button ghost" href="{{ url_for('export_csv') }}">⇩ CSV eksport</a>{% if current_role in ('admin','analyst') %}<button class="ghost cleanup-button" formmethod="post" formaction="{{ url_for('cleanup_two_hours') }}" onclick="return confirm('2 soatdan oldingi barcha topilmalar o‘chirilsinmi?')">🗑 2 soatdan oldingilarni o‘chirish</button>{% endif %}</form></section>
+
+<section class="panel"><div class="panel-title"><h3>{{ '📅 Bugungi postlar' if today_only else 'So‘nggi topilmalar' }}</h3><span>{{ results|length }} ta ko‘rsatildi</span></div><div class="table-wrap"><table><thead><tr><th>Platforma</th><th>Manba va xabar</th><th>Kalit so‘z</th><th>AI tahlil</th><th>Sana va soat<br><small>UTC+5</small></th></tr></thead><tbody>
+{% for r in results %}<tr><td><span class="tag {{ r.platform }}">{{ r.platform }}</span></td><td><b>{{ r.title|highlight_keyword(r.keyword) }}{% if r.id in new_result_ids %}<span class="new-badge">Yangi</span>{% endif %}</b><small>{{ r.source_name }} · {{ r.content[:95]|highlight_keyword(r.keyword) }}</small>{% if r.url %}<a class="open-post" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Postni ochish ↗</a>{% endif %}{% if current_role in ('admin','analyst') %}<form class="inline-form" method="post" action="{{ url_for('delete_result', result_id=r.id) }}"><button class="delete-result" onclick="return confirm('Shu post o‘chirilsinmi?')">O‘chirish</button></form>{% endif %}</td><td><mark>{{ r.keyword or '—' }}</mark></td><td>{% if r.ai_summary %}<small class="ai-summary">{{ r.ai_summary }}</small>{% else %}<form method="post" action="{{ url_for('analyze_result', result_id=r.id) }}"><button class="ai-button">✦ Gemini tahlil</button></form>{% endif %}</td><td><b>{{ r.published_at|uz_time }}</b><small>Topilgan: {{ r.created_at|uz_time }}</small></td></tr>
+{% else %}<tr><td colspan="5" class="empty">Bu kun uchun mos post topilmadi.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

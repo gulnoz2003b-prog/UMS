@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Post joylash — UMS{% endblock %}
+{% block heading %}Post joylash{% endblock %}
+{% block content %}
+<section class="welcome publish-welcome">
+  <div><p class="eyebrow">SOCIAL PUBLISHER</p><h1>Bitta post — bir nechta tarmoqda.</h1><p>Matn, rasm yoki videoni tanlang. Faqat siz boshqaradigan Telegram kanal, Facebook Page va Instagram Business akkauntiga yuboriladi.</p></div>
+</section>
+
+<section class="two-col publisher-grid">
+  <article class="panel publish-form-panel">
+    <div class="panel-title"><h3>✦ Yangi post</h3><span>UTC+5 vaqtida</span></div>
+    <form method="post" enctype="multipart/form-data" class="stack publish-form">
+      <label>Post matni
+        <textarea name="content" maxlength="2200" rows="7" placeholder="Post matnini yozing…"></textarea>
+      </label>
+      <label>Rasm yoki video
+        <input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-m4v">
+        <small>JPG, PNG, WEBP, MP4 yoki MOV. Maksimal 45 MB.</small>
+      </label>
+      <div class="or-line"><span>yoki</span></div>
+      <label>Ochiq HTTPS media havolasi
+        <input type="url" name="media_url" placeholder="https://sayt.uz/rasm.jpg yoki video.mp4">
+        <small>Instagram uchun media internetda ochiq HTTPS havolada bo‘lishi kerak.</small>
+      </label>
+      <fieldset class="publish-targets">
+        <legend>Qayerga joylansin?</legend>
+        <label class="publish-target {{ 'ready' if publisher.telegram else 'waiting' }}"><input type="checkbox" name="platforms" value="telegram" {% if not publisher.telegram %}disabled{% endif %}><span>➤</span><b>Telegram</b><small>{{ 'tayyor' if publisher.telegram else 'sozlanmagan' }}</small></label>
+        <label class="publish-target {{ 'ready' if publisher.facebook else 'waiting' }}"><input type="checkbox" name="platforms" value="facebook" {% if not publisher.facebook %}disabled{% endif %}><span>●</span><b>Facebook</b><small>{{ 'tayyor' if publisher.facebook else 'sozlanmagan' }}</small></label>
+        <label class="publish-target {{ 'ready' if publisher.instagram else 'waiting' }}"><input type="checkbox" name="platforms" value="instagram" {% if not publisher.instagram %}disabled{% endif %}><span>◎</span><b>Instagram</b><small>{{ 'tayyor' if publisher.instagram else 'sozlanmagan' }}</small></label>
+      </fieldset>
+      {% if publisher.instagram and not publisher.instagram_public_media %}<p class="publisher-note">Instagram uchun mahalliy faylni yuborishdan oldin serverga HTTPS domen berib, <code>PUBLISH_PUBLIC_BASE_URL</code> ni .env ga yozish kerak. Hozircha ochiq HTTPS rasm/video havolasidan foydalaning.</p>{% endif %}
+      <label>Rejalashtirish <span class="optional">(ixtiyoriy)</span>
+        <input type="datetime-local" name="scheduled_at">
+      </label>
+      <button class="primary wide" type="submit">📤 Hozir joylash / rejalashtirish</button>
+    </form>
+  </article>
+
+  <article class="panel publish-help-panel">
+    <div class="panel-title"><h3>Ulanish holati</h3><span>maxfiy kalitlar ko‘rsatilmaydi</span></div>
+    <div class="publisher-status-list">
+      <div class="{{ 'ok' if publisher.telegram else 'not-ready' }}"><span>➤</span><b>Telegram</b><small>{% if publisher.telegram %}Bot va kanal tayyor{% else %}TELEGRAM_PUBLISH_BOT_TOKEN hamda TELEGRAM_PUBLISH_CHAT_ID kerak{% endif %}</small></div>
+      <div class="{{ 'ok' if publisher.facebook else 'not-ready' }}"><span>●</span><b>Facebook Page</b><small>{% if publisher.facebook %}Page token ulangan{% else %}Page ID va post yozish tokeni kerak{% endif %}</small></div>
+      <div class="{{ 'ok' if publisher.instagram else 'not-ready' }}"><span>◎</span><b>Instagram</b><small>{% if publisher.instagram %}Business/Creator akkaunt ulangan{% else %}Business ID va post yozish tokeni kerak{% endif %}</small></div>
+    </div>
+    <div class="publish-rules"><b>Qanday ishlaydi?</b><p>Siz qaysi rasm, video yoki matn joylanishini shu oynadan tanlaysiz. Tizim faqat belgilangan o‘z tarmoqlaringizga yuboradi; monitoring manbalari o‘zgarmaydi.</p></div>
+  </article>
+</section>
+
+<section class="panel publish-history-panel">
+  <div class="panel-title"><h3>So‘nggi joylangan postlar</h3><span>{{ jobs|length }} ta ko‘rsatildi</span></div>
+  {% if jobs %}
+  <div class="table-wrap"><table class="publish-history"><thead><tr><th>Post</th><th>Tarmoqlar</th><th>Holat</th><th>Sana va soat<br>UTC+5</th><th>Amal</th></tr></thead><tbody>
+  {% for job in jobs %}
+    <tr>
+      <td><b>{{ job.content[:110] if job.content else ('Rasm' if job.media_filename or job.media_url else 'Post') }}</b>{% if job.media_filename or job.media_url %}<small>📎 {{ 'video' if (job.media_filename or job.media_url).lower().split('?')[0].endswith(('.mp4','.mov','.m4v')) else 'rasm' }}</small>{% endif %}{% if job.error %}<small class="publish-error">{{ job.error }}</small>{% endif %}</td>
+      <td>{% for delivery in delivery_map.get(job.id, []) %}<span class="publish-pill {{ delivery.status }}">{{ delivery.platform }}</span>{% endfor %}</td>
+      <td><span class="publish-status {{ job.status }}">{{ {'queued':'navbatda','scheduled':'rejalashtirilgan','publishing':'yuborilmoqda','sent':'yuborildi','partial':'qisman','failed':'xato'}[job.status] or job.status }}</span></td>
+      <td><b>{{ (job.scheduled_at if job.status == 'scheduled' else (job.executed_at or job.created_at))|uz_time }}</b></td>
+      <td>{% if job.status in ['failed','partial'] %}<form method="post" action="{{ url_for('retry_publish', job_id=job.id) }}"><button class="ghost">Qayta yuborish</button></form>{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">Hali post joylanmagan.</p>{% endif %}
+</section>
+{% endblock %}

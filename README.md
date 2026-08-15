@@ -24,7 +24,6 @@ Brauzer: `http://127.0.0.1:5000`
 
 Katta yuklamada PostgreSQL, Redis navbati va bir nechta worker bilan VPS kerak bo'ladi. Buning uchun serverdagi PostgreSQL bazasini yaratish hamda mavjud SQLite ma'lumotlarini ko'chirish talab qilinadi.
 
-BoshlangвЂich login: `admin` / `admin123`. Ishlab chiqarishdan oldin ushbu parolni almashtiring.
+Boshlang‘ich login: `admin` / `admin123`. Ishlab chiqarishdan oldin ushbu parolni almashtiring.
 
-`.env.example` faylidan `.env` yarating va API kalitlarini kiriting. API kalitlari ulanmaguncha interfeys, manbalar, kalit soвЂzlar, filter, CSV eksport, analitika va role-based login toвЂliq ishlaydi; tashqi platformalardan avtomatik xabar yuklash esa keyingi integratsiya qadamidir.
-
+`.env.example` faylidan `.env` yarating va API kalitlarini kiriting. API kalitlari ulanmaguncha interfeys, manbalar, kalit so‘zlar, filter, CSV eksport, analitika va role-based login to‘liq ishlaydi; tashqi platformalardan avtomatik xabar yuklash esa keyingi integratsiya qadamidir.
